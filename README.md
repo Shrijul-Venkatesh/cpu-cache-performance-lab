@@ -12,72 +12,8 @@ Python 3.10 or newer is recommended. From the repository root:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
-
-On Windows, activate the environment with `.venv\Scripts\activate`.
-
-## Project layout
-
-- `experiments/cache_hierarchy/`, `memory_layouts/`, and `matrix_multiply/`
-  each contain an `experiment.py` entry point and that experiment's benchmark
-  logic; matrix multiplication also has optional perf-counter support.
-- `experiments/_benchmarking/` contains shared timing, system, metadata, and CSV
-  helpers.
-- `plots/` has one plot script per experiment plus `generator.py` to regenerate
-  all figures from existing CSVs.
-- `tests/` contains focused tests for shared benchmark utilities.
-
-The matrix multiplication experiment can optionally collect Linux hardware
-counters using `perf`. Counter collection may be unavailable because of kernel
-permissions, virtualization, or unsupported events; the benchmark still runs
-without them. Use `--no-perf` to skip counters.
-
-## Quick smoke run
-
-These commands exercise every experiment without allocating the largest
-datasets. All three experiments write their CSVs, metadata, and plots under
-their folders in `artifacts/`.
-
-```bash
-python experiments/cache_hierarchy/experiment.py \
-  --subexp both --max-size-mb 1 --repeat 3 \
-  --output artifacts/experiment-01/01_cache_hierarchy.csv
-python plots/01_cache_hierarchy_plot.py \
-  --data artifacts/experiment-01/01_cache_hierarchy.csv \
-  --out-dir artifacts/experiment-01
-
-python experiments/memory_layouts/experiment.py \
-  --max-side 128 --repeat 3 \
-  --output artifacts/experiment-02/02_memory_layouts.csv
-python plots/02_memory_layouts_plot.py \
-  --data artifacts/experiment-02/02_memory_layouts.csv \
-  --out-dir artifacts/experiment-02
-
-python experiments/matrix_multiply/experiment.py \
-  --max-side 128 --max-threads 2 --repeat 3 --no-perf \
-  --output artifacts/experiment-03/03_matrix_multiply.csv
-python plots/03_matrix_multiply_plot.py \
-  --data artifacts/experiment-03/03_matrix_multiply.csv \
-  --out-dir artifacts/experiment-03
-```
-
-After all three CSVs exist, regenerate all figures with:
-
-```bash
-python plots/generator.py
-```
-
-For a broader run, omit the size limits. The defaults benchmark up to 256 MB
-arrays in experiment 01 and 4096x4096 matrices in experiments 02 and 03. Larger
-cases can require substantial memory and runtime.
-
-All experiment scripts accept `--seed` to make generated data and access
-patterns repeatable. Timings are summarized by their median; CSVs also preserve
-the individual samples, minimum, maximum, and sample standard deviation. Each
-CSV has a companion `*.metadata.json` file with the seed, detected cache sizes,
-CPU/OS/Python/NumPy details, and command-line arguments.
 
 ## Experiments and interpretation
 
@@ -107,9 +43,26 @@ Cache-experiment throughput counts eight useful bytes per target element. It
 does not include index-array reads, cache-line overfetch, or other physical
 memory traffic, so it should not be read as measured DRAM bandwidth.
 
-## Generated files
+## Assumptions
 
-CSV files contain raw timing samples and derived metrics. JSON sidecars contain
-run metadata. Plot scripts read those CSVs and create PNGs. These outputs are
-not generated during installation; retain or commit the outputs you want to
-publish with their matching metadata.
+- Measurements were recorded on a 12th Gen Intel Core i7-12650H system with
+  16 logical CPUs, 10 cores, and 16 GiB of system memory.
+- Linux reported 48 KB L1 data cache, 1280 KB L2 cache, and 24 MB L3 cache
+  per the cache topology used by the experiments.
+- The recorded environment used Linux 7.0.0, Python 3.12.3, NumPy 2.5.5,
+  Numba 0.68.1, and OpenBLAS 0.3.34 with 16 BLAS threads available.
+- Repeated timings use the median of 10 samples unless a command specifies
+  otherwise. Warm-up runs and cache-flushing behavior follow each benchmark.
+- Matrix correctness is checked with NumPy; arithmetic tolerances, not exact
+  bitwise equality, are assumed.
+- Floating-point work is estimated as `2 * n^3` operations for matrix
+  multiplication. GFLOPS/s is an estimated compute rate.
+- Nominal input/output throughput and logical payload throughput are calculated
+  estimates, not measured DRAM or memory-controller bandwidth.
+- Matrix-multiply thread counts are limited with `threadpoolctl`; CPU affinity,
+  frequency scaling, background load, and BLAS scheduling can affect runs.
+- Linux `perf` hardware counters are optional. Unavailable counters are left
+  blank, and process-level counter totals include runner setup.
+- Results describe this machine and software combination; they are not universal
+  cache, layout, or BLAS performance constants.
+
