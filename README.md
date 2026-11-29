@@ -37,9 +37,9 @@ without them. Use `--no-perf` to skip counters.
 ## Quick smoke run
 
 These commands exercise every experiment without allocating the largest
-datasets. Experiment 1 writes its CSV, metadata, and plots under
-`artifacts/experiment-01/`. The other experiments write CSV measurements and
-metadata under `data/`, then generate plots under `plots/figures/`.
+datasets. Experiments 1 and 2 write their CSVs, metadata, and plots under
+their folders in `artifacts/`. Experiment 3 writes CSV measurements and
+metadata under `data/`, then generates plots under `plots/figures/`.
 
 ```bash
 python experiments/cache_hierarchy/experiment.py \
@@ -50,9 +50,11 @@ python plots/01_cache_hierarchy_plot.py \
   --out-dir artifacts/experiment-01
 
 python experiments/memory_layouts/experiment.py \
-  --max-side 128 --repeat 3 --output data/02_memory_layouts.csv
+  --max-side 128 --repeat 3 \
+  --output artifacts/experiment-02/02_memory_layouts.csv
 python plots/02_memory_layouts_plot.py \
-  --data data/02_memory_layouts.csv --out-dir plots/figures
+  --data artifacts/experiment-02/02_memory_layouts.csv \
+  --out-dir artifacts/experiment-02
 
 python experiments/matrix_multiply/experiment.py \
   --max-side 128 --max-threads 2 --repeat 3 --no-perf \

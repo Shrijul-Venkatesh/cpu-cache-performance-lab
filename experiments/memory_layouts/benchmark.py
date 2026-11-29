@@ -21,6 +21,7 @@ def _variant(
     operation_repeats=1,
     fn=None,
     n_elements=None,
+    working_set_bytes=None,
 ):
     return {
         "variant": name,
@@ -31,6 +32,9 @@ def _variant(
         "is_contiguous": bool(array.flags["C_CONTIGUOUS"]),
         "is_f_contiguous": bool(array.flags["F_CONTIGUOUS"]),
         "strides_bytes": array.strides,
+        "working_set_bytes": (
+            array.nbytes if working_set_bytes is None else working_set_bytes
+        ),
     }
 
 
@@ -44,7 +48,12 @@ def make_variants(array, array_f):
         _variant("col_sum_f", array_f, 0, "Fortran"),
         _variant("transpose_view_sum", transposed, 1, "transpose view"),
         _variant(
-            "slice_sum", sliced, 1, "strided slice", n_elements=sliced.size
+            "slice_sum",
+            sliced,
+            1,
+            "strided slice",
+            n_elements=sliced.size,
+            working_set_bytes=sliced.nbytes,
         ),
     ]
 
@@ -80,6 +89,7 @@ def make_variants(array, array_f):
                 count,
                 fn=copy_then_sum,
                 n_elements=array.size * count,
+                working_set_bytes=array.nbytes * 2,
             ),
         ])
     return variants
@@ -99,6 +109,10 @@ def run_sweep(repeat, max_side, rng, cache, flush_buffer):
         np.testing.assert_allclose(array.sum(axis=0), array.T.sum(axis=1))
         np.testing.assert_allclose(
             array.sum(axis=0), np.ascontiguousarray(array.T).sum(axis=1)
+        )
+        np.testing.assert_allclose(
+            array[:, ::2].sum(axis=1),
+            np.ascontiguousarray(array[:, ::2]).sum(axis=1),
         )
 
         def flush_cache():
@@ -124,7 +138,7 @@ def run_sweep(repeat, max_side, rng, cache, flush_buffer):
                 **timing,
                 "latency_per_element_ns": elapsed / n_elements * 1e9,
                 "throughput_GB_s": n_elements * 8 / elapsed / 1e9,
-                "working_set_bytes": array.nbytes + array_f.nbytes,
+                "working_set_bytes": variant["working_set_bytes"],
                 **cache_csv_fields(cache),
             })
         print(f"Finished {side}x{side} ({array.nbytes / 1024:.0f} KB per array)")

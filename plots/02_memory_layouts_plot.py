@@ -1,10 +1,10 @@
 """
 Plot results from experiment 02: NumPy Memory Layouts.
 
-Reads:  data/02_memory_layouts.csv
-Writes: figures/02_latency.png
-        figures/02_throughput.png
-        figures/02_copy_breakeven.png
+Reads:  artifacts/experiment-02/02_memory_layouts.csv
+Writes: artifacts/experiment-02/02_latency.png
+        artifacts/experiment-02/02_throughput.png
+        artifacts/experiment-02/02_copy_breakeven.png
 
 Usage: python plots/02_memory_layouts_plot.py [--data PATH] [--out-dir DIR]
 """
@@ -169,8 +169,16 @@ def plot_copy_breakeven(df, out_dir):
 
 def main():
     parser = argparse.ArgumentParser(description="Plot experiment 02 results")
-    parser.add_argument("--data", type=str, default="data/02_memory_layouts.csv")
-    parser.add_argument("--out-dir", type=str, default="figures")
+    parser.add_argument(
+        "--data",
+        type=str,
+        default="artifacts/experiment-02/02_memory_layouts.csv",
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=str,
+        default="artifacts/experiment-02",
+    )
     args = parser.parse_args()
 
     data_path = Path(args.data)

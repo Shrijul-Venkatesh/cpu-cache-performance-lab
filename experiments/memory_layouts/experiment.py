@@ -25,7 +25,10 @@ def main():
     parser.add_argument("--repeat", type=int, default=10)
     parser.add_argument("--max-side", type=int, default=4096)
     parser.add_argument("--seed", type=int, default=12345)
-    parser.add_argument("--output", default="data/02_memory_layouts.csv")
+    parser.add_argument(
+        "--output",
+        default="artifacts/experiment-02/02_memory_layouts.csv",
+    )
     args = parser.parse_args()
     if args.repeat < 1 or args.max_side < 32:
         parser.error("--repeat must be positive and --max-side must be at least 32")
