@@ -1,11 +1,11 @@
 """
 Plot results from experiment 03: Matrix Multiplication.
 
-Reads:  data/03_matrix_multiply.csv
-Writes: figures/03_gflops.png
-        figures/03_dtype_comparison.png
-        figures/03_thread_scaling.png
-        figures/03_cache_misses.png  (only if perf data present)
+Reads:  artifacts/experiment-03/03_matrix_multiply.csv
+Writes: artifacts/experiment-03/03_gflops.png
+        artifacts/experiment-03/03_dtype_comparison.png
+        artifacts/experiment-03/03_thread_scaling.png
+        artifacts/experiment-03/03_cache_misses.png  (only if perf data present)
 
 Usage: python plots/03_matrix_multiply_plot.py [--data PATH] [--out-dir DIR]
 """
@@ -172,8 +172,16 @@ def plot_cache_misses(df, out_dir):
 
 def main():
     parser = argparse.ArgumentParser(description="Plot experiment 03 results")
-    parser.add_argument("--data", type=str, default="data/03_matrix_multiply.csv")
-    parser.add_argument("--out-dir", type=str, default="figures")
+    parser.add_argument(
+        "--data",
+        type=str,
+        default="artifacts/experiment-03/03_matrix_multiply.csv",
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=str,
+        default="artifacts/experiment-03",
+    )
     args = parser.parse_args()
 
     data_path = Path(args.data)

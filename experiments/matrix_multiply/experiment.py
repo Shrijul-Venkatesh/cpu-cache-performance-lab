@@ -26,7 +26,10 @@ def main():
     parser.add_argument("--perf-repeat", type=int, default=10)
     parser.add_argument("--max-side", type=int, default=4096)
     parser.add_argument("--seed", type=int, default=12345)
-    parser.add_argument("--output", default="data/03_matrix_multiply.csv")
+    parser.add_argument(
+        "--output",
+        default="artifacts/experiment-03/03_matrix_multiply.csv",
+    )
     parser.add_argument("--no-perf", action="store_true")
     parser.add_argument("--max-threads", type=int, default=8)
     args = parser.parse_args()

@@ -37,9 +37,8 @@ without them. Use `--no-perf` to skip counters.
 ## Quick smoke run
 
 These commands exercise every experiment without allocating the largest
-datasets. Experiments 1 and 2 write their CSVs, metadata, and plots under
-their folders in `artifacts/`. Experiment 3 writes CSV measurements and
-metadata under `data/`, then generates plots under `plots/figures/`.
+datasets. All three experiments write their CSVs, metadata, and plots under
+their folders in `artifacts/`.
 
 ```bash
 python experiments/cache_hierarchy/experiment.py \
@@ -58,15 +57,16 @@ python plots/02_memory_layouts_plot.py \
 
 python experiments/matrix_multiply/experiment.py \
   --max-side 128 --max-threads 2 --repeat 3 --no-perf \
-  --output data/03_matrix_multiply.csv
+  --output artifacts/experiment-03/03_matrix_multiply.csv
 python plots/03_matrix_multiply_plot.py \
-  --data data/03_matrix_multiply.csv --out-dir plots/figures
+  --data artifacts/experiment-03/03_matrix_multiply.csv \
+  --out-dir artifacts/experiment-03
 ```
 
 After all three CSVs exist, regenerate all figures with:
 
 ```bash
-python plots/generator.py --data-dir data --out-dir plots/figures
+python plots/generator.py
 ```
 
 For a broader run, omit the size limits. The defaults benchmark up to 256 MB
